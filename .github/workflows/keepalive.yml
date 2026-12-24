@@ -1,0 +1,46 @@
+name: Keep MVCI feed active
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mvci-feed-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    if: github.repository == 'MVCIinfo/mvci-live-feed' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Record maintenance activity when needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          age=$((now - latest))
+          marker=.github/keepalive.txt
+          # Initialize the record on the first run, then write only after 30 days.
+          if [[ -f "$marker" && "$age" -lt $((30 * 86400)) ]]; then
+            echo "Repository is active; no maintenance commit needed."
+            exit 0
+          fi
+          printf 'Last automated maintenance (UTC): %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$marker"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$marker"
+          git commit -m 'chore: record MVCI feed maintenance'
+          git push origin HEAD:refs/heads/main
