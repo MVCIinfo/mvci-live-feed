@@ -4,7 +4,7 @@
   "playlist_id": "PLIA2oKVHJxPs",
   "max_playlist_additions_per_run": 10,
   "keywords": ["MVCI", "mvci", "MVC:I", "マーベルVSカプコンインフィニット", "MarvelvsCapcomInfinite"],
-  "exclude_keywords": ["闘魂", "tokon"],
+  "exclude_keywords": ["闘魂", "tokon", "ラタタン"],
   "channels": [
     {"name": "Ororo n", "id": "UCbZogYHnnzt7JxHoO8TDvpg", "enabled": true},
     {"name": "机上の空論", "id": "UC7kwcBnPAI39I56s10yuQzQ", "enabled": false},
